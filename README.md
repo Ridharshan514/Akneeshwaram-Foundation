@@ -281,13 +281,28 @@ npm run build
 
 ---
 
-## 17. Live Site & Screenshots
+## 17. Live Website
 
-> Placeholder: Add authorized screenshots or a link to the live website here once confirmed.
+- **Production Website:** [https://akneeswaram.org](https://akneeswaram.org)
+- **Key Public Routes:**
+  - Home: [https://akneeswaram.org/](https://akneeswaram.org/)
+  - About & Leadership: [https://akneeswaram.org/about](https://akneeswaram.org/about)
+  - Programs & Initiatives: [https://akneeswaram.org/projects](https://akneeswaram.org/projects)
+  - Bilingual Blog & Event Reports: [https://akneeswaram.org/blog](https://akneeswaram.org/blog)
+  - Photo Gallery: [https://akneeswaram.org/gallery](https://akneeswaram.org/gallery)
+  - Contact & Inquiries: [https://akneeswaram.org/contact](https://akneeswaram.org/contact)
+
+*(Admin Portal screenshots are intentionally omitted from the public repository to avoid exposing live operational data.)*
 
 ---
 
-## 18. Future Improvements
+## 18. License
+
+This portfolio repository is licensed under the [MIT License](LICENSE).
+
+---
+
+## 19. Future Improvements
 
 - Replace Admin Portal CDN dependencies (Tailwind CDN, Quill CDN) with locally bundled assets for offline resilience and strict Content-Security-Policy (CSP) compliance.
 - Add automated PHP integration tests (PHPUnit) covering API actions, CSRF rejection, RBAC boundaries, and upload validation.
