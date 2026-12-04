@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /admin-portal-change-me/
+Disallow: /admin/
+Disallow: /api/
+Disallow: /backups/
+Disallow: /data/
+
+Sitemap: https://akneeswaram.org/sitemap.xml

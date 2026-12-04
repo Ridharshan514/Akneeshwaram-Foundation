@@ -1,0 +1,43 @@
+# Dependencies
+node_modules/
+
+# Production build & packaging outputs
+dist/
+*.zip
+*.tar.gz
+
+# Environment & secrets
+.env
+.env.local
+.env.*.local
+
+# Runtime databases, caches, and backups
+public/data/*.db
+public/data/*.db-shm
+public/data/*.db-wal
+public/data/*.sqlite
+public/backups/*.zip
+public/backups/*.sql
+public/api/cache/content.json
+public/api/cache/content.json.tmp
+public/api/cache/admin_slug.txt
+
+# User-uploaded media (keep directory structure via .gitkeep)
+public/uploads/images/*
+!public/uploads/images/.gitkeep
+public/uploads/thumbs/*
+!public/uploads/thumbs/.gitkeep
+public/uploads/documents/*
+!public/uploads/documents/.gitkeep
+public/uploads/videos/*
+!public/uploads/videos/.gitkeep
+
+# Logs
+*.log
+npm-debug.log*
+
+# Editor & OS files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

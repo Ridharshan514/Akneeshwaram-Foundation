@@ -1,0 +1,37 @@
+# =============================================================
+# Akneeshwaram Production .htaccess
+# Handles Secret Admin Routing, Probing Defense, API & React SPA
+# =============================================================
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+
+  # 1. Block common WordPress/Joomla bot probes with a strict 404
+  RewriteRule ^(wp-admin|wp-login\.php|administrator)$ - [R=404,L,NC]
+
+  # 2. Block access to sensitive database/backup/config files
+  RewriteRule \.(sql|db|sqlite|log|ini|env|sh|bak)$ - [F,L,NC]
+  RewriteRule ^data/ - [F,L,NC]
+  RewriteRule ^backups/ - [F,L,NC]
+
+  # 3. Route Admin Panel URLs (Supports both /admin and secret slug)
+  RewriteRule ^admin/?$ /admin/index.php [QSA,L]
+  RewriteRule ^admin-portal-change-me/?(.*)$ /admin/index.php [QSA,L]
+
+  # 4. Don't rewrite real files or directories
+  RewriteCond %{REQUEST_FILENAME} -f [OR]
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteRule ^ - [L]
+
+  # 5. Route all other client requests to React SPA
+  RewriteRule ^index\.html$ - [L]
+  RewriteRule . /index.html [L]
+</IfModule>
+
+# Security Headers
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
