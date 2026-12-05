@@ -36,10 +36,11 @@ const NewsletterSignup = ({ variant = "footer" }: NewsletterSignupProps) => {
         description: json.message || "Thank you for joining our newsletter.",
       });
       setEmail("");
-    } catch (err: any) {
+    } catch (err: unknown) {
+      const errorMessage = err instanceof Error ? err.message : "Could not complete subscription. Please try again.";
       toast({
         title: "Subscription Error",
-        description: err.message || "Could not complete subscription. Please try again.",
+        description: errorMessage,
         variant: "destructive"
       });
     } finally {

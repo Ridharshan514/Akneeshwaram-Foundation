@@ -19,7 +19,7 @@ export interface SEOHeadProps {
     locationName?: string;
     locationAddress?: string;
   };
-  schema?: Record<string, any> | Record<string, any>[];
+  schema?: Record<string, unknown> | Record<string, unknown>[];
   canonicalUrl?: string;
 }
 
@@ -142,7 +142,7 @@ export const SEOHead = ({
       }
     };
 
-    let fullJsonLd: any = baseOrgSchema;
+    let fullJsonLd: Record<string, unknown> | Record<string, unknown>[] = baseOrgSchema;
     if (schema) {
       if (Array.isArray(schema)) {
         fullJsonLd = [baseOrgSchema, ...schema];
@@ -155,7 +155,7 @@ export const SEOHead = ({
     } catch (e) {
       console.warn("SEOHead meta update error:", e);
     }
-  }, [fullTitle, description, keywords, fullCanonical, fullImage, article, event, schema]);
+  }, [title, fullTitle, description, keywords, fullCanonical, fullImage, article, event, schema]);
 
   return null;
 };

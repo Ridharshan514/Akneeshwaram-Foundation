@@ -31,7 +31,9 @@ const getSafeIsoDate = (d?: string): string => {
     if (!isNaN(parsed.getTime())) {
       return parsed.toISOString().split("T")[0];
     }
-  } catch {}
+  } catch {
+    // Localized Tamil dates are not ISO-parseable; fall through to year extraction.
+  }
   const match = String(d).match(/\b(20\d\d)\b/);
   if (match) return `${match[1]}-01-01`;
   return "2024-01-01";
@@ -46,7 +48,7 @@ const BlogDetail = () => {
     ? dynamicBlogPosts
     : fallbackBlogPosts;
 
-  const post = posts.find((p) => p.id === Number(id)) || posts.find((p: any) => p.slug === id);
+  const post = posts.find((p) => p.id === Number(id)) || posts.find((p) => p.slug === id);
 
   const [activeLightboxIndex, setActiveLightboxIndex] = useState<number | null>(null);
 
@@ -115,8 +117,8 @@ const BlogDetail = () => {
     .filter((p) => p.category === post.category && p.id !== post.id)
     .slice(0, 2);
 
-  const postUrl = `https://akneeswaram.org/blog/${(post as any).slug || post.id}`;
-  const rawPostImg = post.image || (post as any).featured_image || "/hero_bg_2.jpg";
+  const postUrl = `https://akneeswaram.org/blog/${post.slug || post.id}`;
+  const rawPostImg = post.image || post.featured_image || "/hero_bg_2.jpg";
   const postImage = rawPostImg.startsWith("http")
     ? rawPostImg
     : `https://akneeswaram.org${rawPostImg.startsWith("/") ? "" : "/"}${rawPostImg}`;
@@ -126,8 +128,8 @@ const BlogDetail = () => {
       <SEOHead
         title={`${post.title} | Akneeswaram Foundation`}
         description={post.excerpt || `${post.title} - Official update from Akneeswaram Foundation.`}
-        keywords={`${post.category || "Community Service"}, Akneeswaram Foundation, ${(post as any).location || "Sri Lanka"}, ${post.title}`}
-        canonicalUrl={`/blog/${(post as any).slug || post.id}`}
+        keywords={`${post.category || "Community Service"}, Akneeswaram Foundation, ${post.location || "Sri Lanka"}, ${post.title}`}
+        canonicalUrl={`/blog/${post.slug || post.id}`}
         ogImage={postImage}
         ogType="article"
         schema={{
@@ -245,7 +247,7 @@ const BlogDetail = () => {
               transition={{ delay: 0.15 }}
             >
               <img
-                src={post.image || (post as any).featured_image || "/placeholder.svg"}
+                src={post.image || post.featured_image || "/placeholder.svg"}
                 alt={post.title}
                 className="w-full max-h-[85vh] object-contain rounded-2xl"
               />
@@ -261,7 +263,7 @@ const BlogDetail = () => {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.3 }}
-              dangerouslySetInnerHTML={{ __html: post.content || (post as any).content_html || "" }}
+              dangerouslySetInnerHTML={{ __html: post.content || post.content_html || "" }}
             />
 
             {/* Event Photo Gallery */}

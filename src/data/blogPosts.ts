@@ -1,14 +1,19 @@
 export interface BlogPost {
   id: number;
   title: string;
+  slug?: string;
   category: string;
   date: string;
   readTime: string;
   image: string;
+  featured_image?: string;
   gallery?: string[];
   excerpt: string;
   author: string;
   content: string;
+  content_html?: string;
+  location?: string;
+  status?: string;
 }
 
 export const categories = [
