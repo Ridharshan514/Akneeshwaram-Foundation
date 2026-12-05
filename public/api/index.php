@@ -130,14 +130,15 @@ try {
             $safeEmail = str_replace(["\r", "\n"], '', $email);
             $safeName = str_replace(["\r", "\n"], ' ', $name);
             $safeSubject = str_replace(["\r", "\n"], ' ', $subject);
+            $safeFormType = preg_replace('/[^a-zA-Z0-9_-]/', '', $formType) ?: 'contact';
 
             $db = Database::getConnection();
             $stmt = $db->prepare("INSERT INTO form_submissions (form_type, name, email, phone, subject, message, ip_address) VALUES (?, ?, ?, ?, ?, ?, ?)");
-            $stmt->execute([$formType, $safeName, $safeEmail, $phone, $safeSubject, $message, $_SERVER['REMOTE_ADDR'] ?? '']);
+            $stmt->execute([$safeFormType, $safeName, $safeEmail, $phone, $safeSubject, $message, $_SERVER['REMOTE_ADDR'] ?? '']);
 
             // Send notification email to admin
             $to = ADMIN_NOTIFICATION_EMAIL;
-            $emailSubj = "[Akneeshwaram] New {$formType} message from {$safeName}";
+            $emailSubj = "[Akneeshwaram] New {$safeFormType} message from {$safeName}";
             $emailBody = "Name: {$safeName}\nEmail: {$safeEmail}\nPhone: {$phone}\nSubject: {$safeSubject}\n\nMessage:\n{$message}\n\nIP: " . ($_SERVER['REMOTE_ADDR'] ?? '');
             $headers = "From: noreply@akneeswaram.org\r\nReply-To: {$safeEmail}\r\nX-Mailer: PHP/" . phpversion();
             @mail($to, $emailSubj, $emailBody, $headers);
