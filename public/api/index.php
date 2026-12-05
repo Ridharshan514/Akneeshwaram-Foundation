@@ -6,10 +6,25 @@
 
 define('AKN_CMS', true);
 
-// Enable CORS if needed (same-domain or local dev)
-$origin = $_SERVER['HTTP_ORIGIN'] ?? '*';
-header("Access-Control-Allow-Origin: $origin");
-header("Access-Control-Allow-Credentials: true");
+// Restrict CORS to an explicit origin allowlist when credentials are enabled
+$defaultAllowedOrigins = [
+    'https://akneeswaram.org',
+    'https://www.akneeswaram.org',
+    'http://localhost:8080',
+    'http://localhost:5173',
+    'http://localhost:8000',
+];
+$envOrigins = getenv('ALLOWED_ORIGINS');
+$allowedOrigins = !empty($envOrigins)
+    ? array_map('trim', explode(',', $envOrigins))
+    : $defaultAllowedOrigins;
+
+$origin = $_SERVER['HTTP_ORIGIN'] ?? '';
+if (!empty($origin) && in_array($origin, $allowedOrigins, true)) {
+    header("Access-Control-Allow-Origin: $origin");
+    header("Vary: Origin");
+    header("Access-Control-Allow-Credentials: true");
+}
 header("Access-Control-Allow-Methods: GET, POST, OPTIONS, PUT, DELETE");
 header("Access-Control-Allow-Headers: Content-Type, Authorization, X-CSRF-TOKEN, X-Requested-With");
 
@@ -56,11 +71,13 @@ try {
             $id = (int)($_GET['id'] ?? 0);
             $slug = trim($_GET['slug'] ?? '');
             $db = Database::getConnection();
+            $isAuthenticated = Auth::getCurrentUser() !== null;
+            $statusClause = $isAuthenticated ? "" : " AND status = 'published'";
             if ($id > 0) {
-                $stmt = $db->prepare("SELECT * FROM blog_posts WHERE id = ?");
+                $stmt = $db->prepare("SELECT * FROM blog_posts WHERE id = ?{$statusClause}");
                 $stmt->execute([$id]);
             } else {
-                $stmt = $db->prepare("SELECT * FROM blog_posts WHERE slug = ?");
+                $stmt = $db->prepare("SELECT * FROM blog_posts WHERE slug = ?{$statusClause}");
                 $stmt->execute([$slug]);
             }
             $post = $stmt->fetch();
@@ -103,15 +120,26 @@ try {
                 exit;
             }
 
+            if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                http_response_code(400);
+                echo json_encode(["error" => "Please provide a valid email address."]);
+                exit;
+            }
+
+            // Strip CR/LF from header-interpolated values to prevent email header injection
+            $safeEmail = str_replace(["\r", "\n"], '', $email);
+            $safeName = str_replace(["\r", "\n"], ' ', $name);
+            $safeSubject = str_replace(["\r", "\n"], ' ', $subject);
+
             $db = Database::getConnection();
             $stmt = $db->prepare("INSERT INTO form_submissions (form_type, name, email, phone, subject, message, ip_address) VALUES (?, ?, ?, ?, ?, ?, ?)");
-            $stmt->execute([$formType, $name, $email, $phone, $subject, $message, $_SERVER['REMOTE_ADDR'] ?? '']);
+            $stmt->execute([$formType, $safeName, $safeEmail, $phone, $safeSubject, $message, $_SERVER['REMOTE_ADDR'] ?? '']);
 
             // Send notification email to admin
             $to = ADMIN_NOTIFICATION_EMAIL;
-            $emailSubj = "[Akneeshwaram] New {$formType} message from {$name}";
-            $emailBody = "Name: {$name}\nEmail: {$email}\nPhone: {$phone}\nSubject: {$subject}\n\nMessage:\n{$message}\n\nIP: " . ($_SERVER['REMOTE_ADDR'] ?? '');
-            $headers = "From: noreply@akneeswaram.org\r\nReply-To: {$email}\r\nX-Mailer: PHP/" . phpversion();
+            $emailSubj = "[Akneeshwaram] New {$formType} message from {$safeName}";
+            $emailBody = "Name: {$safeName}\nEmail: {$safeEmail}\nPhone: {$phone}\nSubject: {$safeSubject}\n\nMessage:\n{$message}\n\nIP: " . ($_SERVER['REMOTE_ADDR'] ?? '');
+            $headers = "From: noreply@akneeswaram.org\r\nReply-To: {$safeEmail}\r\nX-Mailer: PHP/" . phpversion();
             @mail($to, $emailSubj, $emailBody, $headers);
 
             echo json_encode(["success" => true, "message" => "Your message has been sent successfully. Thank you!"]);
