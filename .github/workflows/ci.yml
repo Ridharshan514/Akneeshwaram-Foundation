@@ -24,6 +24,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: TypeScript type check
+        run: npx tsc --noEmit
+
       - name: Run ESLint
         run: npm run lint
 
@@ -32,3 +35,16 @@ jobs:
 
       - name: Build production bundle
         run: npm run build
+
+  php-syntax:
+    name: PHP Syntax Check
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Lint PHP backend & admin files
+        run: |
+          php -v
+          find public/api public/admin -name "*.php" -print0 | xargs -0 -n1 php -l
