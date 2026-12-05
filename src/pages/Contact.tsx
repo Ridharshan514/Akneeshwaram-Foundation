@@ -47,10 +47,11 @@ const Contact = () => {
         description: json.message || "Thank you for reaching out. We'll get back to you soon.",
       });
       setFormData({ name: "", email: "", subject: "", message: "" });
-    } catch (err: any) {
+    } catch (err: unknown) {
+      const errorMessage = err instanceof Error ? err.message : "Could not send message. Please try again or email us directly.";
       toast({
         title: "Submission Error",
-        description: err.message || "Could not send message. Please try again or email us directly.",
+        description: errorMessage,
         variant: "destructive"
       });
     } finally {
