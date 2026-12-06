@@ -23,6 +23,7 @@ import SEOHead from "@/components/SEOHead";
 
 import { blogPosts as fallbackBlogPosts } from "@/data/blogPosts";
 import { useContent } from "@/context/ContentContext";
+import { sanitizeHtml } from "@/lib/sanitizeHtml";
 
 const getSafeIsoDate = (d?: string): string => {
   if (!d) return "2024-01-01";
@@ -263,7 +264,7 @@ const BlogDetail = () => {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.3 }}
-              dangerouslySetInnerHTML={{ __html: post.content || post.content_html || "" }}
+              dangerouslySetInnerHTML={{ __html: sanitizeHtml(post.content || post.content_html || "") }}
             />
 
             {/* Event Photo Gallery */}
