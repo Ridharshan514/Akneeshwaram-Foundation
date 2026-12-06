@@ -28,7 +28,7 @@ $csrfToken = Auth::getCsrfToken();
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://unpkg.com/lucide@0.462.0/dist/umd/lucide.min.js"></script>
   <!-- Quill Rich Text Editor -->
   <link href="https://cdn.quilljs.com/1.3.7/quill.snow.css" rel="stylesheet">
   <script src="https://cdn.quilljs.com/1.3.7/quill.min.js"></script>
@@ -2234,7 +2234,17 @@ $csrfToken = Auth::getCsrfToken();
     // BACKUP & LIVE SYNC
     // -------------------------------------------------------------
     function downloadBackup() {
-      window.location.href = `/api/?action=download_backup&csrf_token=${csrfToken}`;
+      const form = document.createElement('form');
+      form.method = 'POST';
+      form.action = '/api/?action=download_backup';
+      const tokenInput = document.createElement('input');
+      tokenInput.type = 'hidden';
+      tokenInput.name = 'csrf_token';
+      tokenInput.value = csrfToken;
+      form.appendChild(tokenInput);
+      document.body.appendChild(form);
+      form.submit();
+      form.remove();
     }
 
     async function rebuildLiveCache() {
