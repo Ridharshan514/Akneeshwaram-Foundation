@@ -51,7 +51,9 @@ class Database {
             self::ensureSchema();
             return self::$pdo;
         } catch (PDOException $e) {
-            die(json_encode(["error" => "Database connection failure: " . $e->getMessage()]));
+            error_log("SQLite connection failure: " . $e->getMessage());
+            http_response_code(500);
+            die(json_encode(["error" => "Database connection error."]));
         }
     }
 

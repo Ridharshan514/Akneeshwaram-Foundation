@@ -16,8 +16,12 @@ class CacheManager {
         // 1. Settings
         $settingsStmt = $db->query("SELECT setting_key, setting_value FROM settings");
         $rawSettings = $settingsStmt->fetchAll(PDO::FETCH_KEY_PAIR);
+        $privateSettingKeys = ['secret_admin_slug'];
         $settings = [];
         foreach ($rawSettings as $k => $v) {
+            if (in_array($k, $privateSettingKeys, true)) {
+                continue;
+            }
             $decoded = json_decode($v, true);
             $settings[$k] = (json_last_error() === JSON_ERROR_NONE) ? $decoded : $v;
         }
