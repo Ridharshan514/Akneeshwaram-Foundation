@@ -130,19 +130,37 @@ class BackupManager {
             }
         }
 
-        // 2. Extract uploads/
+        // 2. Extract uploads/ safely (prevent Zip Slip path traversal & arbitrary script writes)
+        $allowedExt = ['jpg', 'jpeg', 'png', 'webp', 'gif', 'pdf', 'mp4'];
+        if (!is_dir(UPLOAD_DIR)) {
+            @mkdir(UPLOAD_DIR, 0755, true);
+        }
+        $uploadRoot = realpath(UPLOAD_DIR);
         for ($i = 0; $i < $zip->numFiles; $i++) {
-            $filename = $zip->getNameIndex($i);
-            if (str_starts_with($filename, 'uploads/')) {
-                $targetPath = UPLOAD_DIR . substr($filename, 8);
-                $targetDir = dirname($targetPath);
-                if (!is_dir($targetDir)) {
-                    @mkdir($targetDir, 0755, true);
-                }
-                $content = $zip->getFromIndex($i);
-                if ($content !== false && !str_ends_with($filename, '/')) {
-                    file_put_contents($targetPath, $content);
-                }
+            $filename = str_replace('\\', '/', $zip->getNameIndex($i));
+            if (!str_starts_with($filename, 'uploads/') || str_ends_with($filename, '/')) {
+                continue;
+            }
+            $relative = substr($filename, 8);
+            if ($relative === '' || str_contains($relative, '..') || str_contains($relative, "\0") || str_starts_with($relative, '/')) {
+                continue;
+            }
+            $ext = strtolower(pathinfo($relative, PATHINFO_EXTENSION));
+            if (!in_array($ext, $allowedExt, true)) {
+                continue;
+            }
+            $targetPath = UPLOAD_DIR . $relative;
+            $targetDir = dirname($targetPath);
+            if (!is_dir($targetDir)) {
+                @mkdir($targetDir, 0755, true);
+            }
+            $realTargetDir = realpath($targetDir);
+            if ($uploadRoot === false || $realTargetDir === false || !str_starts_with($realTargetDir, $uploadRoot)) {
+                continue;
+            }
+            $content = $zip->getFromIndex($i);
+            if ($content !== false) {
+                file_put_contents($realTargetDir . DIRECTORY_SEPARATOR . basename($relative), $content);
             }
         }
 

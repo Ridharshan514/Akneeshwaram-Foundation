@@ -1987,18 +1987,20 @@ $csrfToken = Auth::getCsrfToken();
         }
         document.getElementById('stat-count-inquiries').textContent = subs.length;
 
+        const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+
         // Dashboard table
         const dBody = document.getElementById('dashboard-recent-inquiries-body');
         if (dBody) {
           dBody.innerHTML = subs.slice(0, 5).map(s => `
             <tr>
-              <td class="py-3 px-5 font-semibold text-slate-800">${s.name}</td>
-              <td class="py-3 px-5 text-xs text-slate-500">${s.email}</td>
-              <td class="py-3 px-5 text-xs text-slate-600 truncate max-w-xs">${s.subject || s.message}</td>
-              <td class="py-3 px-5 text-xs text-slate-400">${s.submitted_at.substring(0, 10)}</td>
+              <td class="py-3 px-5 font-semibold text-slate-800">${esc(s.name)}</td>
+              <td class="py-3 px-5 text-xs text-slate-500">${esc(s.email)}</td>
+              <td class="py-3 px-5 text-xs text-slate-600 truncate max-w-xs">${esc(s.subject || s.message)}</td>
+              <td class="py-3 px-5 text-xs text-slate-400">${esc((s.submitted_at || '').substring(0, 10))}</td>
               <td class="py-3 px-5">
                 <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${s.status === 'unread' ? 'bg-rose-100 text-rose-700' : 'bg-slate-100 text-slate-600'}">
-                  ${s.status}
+                  ${esc(s.status)}
                 </span>
               </td>
             </tr>
@@ -2010,19 +2012,19 @@ $csrfToken = Auth::getCsrfToken();
         if (sBody) {
           sBody.innerHTML = subs.map(s => `
             <tr class="hover:bg-slate-50 transition ${s.status === 'unread' ? 'font-semibold text-slate-900 bg-rose-50/20' : ''}">
-              <td class="py-3 px-5 uppercase text-[10px] font-bold tracking-wider text-slate-400">${s.form_type}</td>
+              <td class="py-3 px-5 uppercase text-[10px] font-bold tracking-wider text-slate-400">${esc(s.form_type)}</td>
               <td class="py-3 px-5">
-                <div>${s.name}</div>
-                <div class="text-xs text-slate-400 font-normal">${s.email} | ${s.phone || 'No phone'}</div>
+                <div>${esc(s.name)}</div>
+                <div class="text-xs text-slate-400 font-normal">${esc(s.email)} | ${esc(s.phone || 'No phone')}</div>
               </td>
               <td class="py-3 px-5 max-w-sm text-xs text-slate-600">
-                <div class="font-bold text-slate-800">${s.subject}</div>
-                <div class="mt-0.5 text-slate-500">${s.message}</div>
+                <div class="font-bold text-slate-800">${esc(s.subject)}</div>
+                <div class="mt-0.5 text-slate-500">${esc(s.message)}</div>
               </td>
-              <td class="py-3 px-5 text-xs text-slate-400">${s.submitted_at}</td>
+              <td class="py-3 px-5 text-xs text-slate-400">${esc(s.submitted_at)}</td>
               <td class="py-3 px-5 text-right space-x-2">
-                ${s.status === 'unread' ? `<button onclick="markSubmissionRead(${s.id})" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-xs text-slate-700">Mark Read</button>` : ''}
-                <button onclick="deleteSubmission(${s.id})" class="p-1 text-slate-400 hover:text-red-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                ${s.status === 'unread' ? `<button onclick="markSubmissionRead(${Number(s.id)})" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-xs text-slate-700">Mark Read</button>` : ''}
+                <button onclick="deleteSubmission(${Number(s.id)})" class="p-1 text-slate-400 hover:text-red-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
               </td>
             </tr>
           `).join('');
@@ -2047,10 +2049,11 @@ $csrfToken = Auth::getCsrfToken();
         const subs = await apiCall('get_subscribers');
         const body = document.getElementById('subscribers-table-body');
         if (!body) return;
+        const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
         body.innerHTML = subs.map(s => `
           <tr class="hover:bg-slate-50 transition">
-            <td class="py-3 px-5 font-semibold text-slate-800">${s.email}</td>
-            <td class="py-3 px-5 text-xs text-slate-500">${s.subscribed_at}</td>
+            <td class="py-3 px-5 font-semibold text-slate-800">${esc(s.email)}</td>
+            <td class="py-3 px-5 text-xs text-slate-500">${esc(s.subscribed_at)}</td>
             <td class="py-3 px-5"><span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">Active</span></td>
           </tr>
         `).join('') || '<tr><td colspan="3" class="py-4 text-center text-slate-400">No subscribers yet.</td></tr>';
@@ -2062,22 +2065,23 @@ $csrfToken = Auth::getCsrfToken();
         const dons = await apiCall('get_donations');
         const body = document.getElementById('donations-table-body');
         if (!body) return;
+        const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
         body.innerHTML = dons.map(d => `
           <tr class="hover:bg-slate-50 transition">
-            <td class="py-3 px-5 font-mono text-xs font-bold text-brand-700">${d.transaction_ref}</td>
+            <td class="py-3 px-5 font-mono text-xs font-bold text-brand-700">${esc(d.transaction_ref)}</td>
             <td class="py-3 px-5">
-              <div class="font-bold text-slate-800">${d.donor_name}</div>
-              <div class="text-xs text-slate-400">${d.donor_email}</div>
+              <div class="font-bold text-slate-800">${esc(d.donor_name)}</div>
+              <div class="text-xs text-slate-400">${esc(d.donor_email)}</div>
             </td>
-            <td class="py-3 px-5 font-bold text-slate-900">${d.currency} ${d.amount}</td>
-            <td class="py-3 px-5 text-xs uppercase text-slate-500">${d.payment_method}</td>
+            <td class="py-3 px-5 font-bold text-slate-900">${esc(d.currency)} ${esc(d.amount)}</td>
+            <td class="py-3 px-5 text-xs uppercase text-slate-500">${esc(d.payment_method)}</td>
             <td class="py-3 px-5">
               <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${d.status === 'completed' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">
-                ${d.status}
+                ${esc(d.status)}
               </span>
             </td>
             <td class="py-3 px-5 text-right">
-              ${d.status === 'pending' ? `<button onclick="updateDonationStatus(${d.id}, 'completed')" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold">Approve</button>` : ''}
+              ${d.status === 'pending' ? `<button onclick="updateDonationStatus(${Number(d.id)}, 'completed')" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold">Approve</button>` : ''}
             </td>
           </tr>
         `).join('') || '<tr><td colspan="6" class="py-4 text-center text-slate-400">No donation transactions yet.</td></tr>';

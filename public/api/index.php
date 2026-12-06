@@ -742,7 +742,8 @@ try {
             exit;
     }
 } catch (Exception $e) {
+    error_log("Akneeshwaram API exception: " . $e->getMessage());
     http_response_code(500);
-    echo json_encode(["error" => "Server error: " . $e->getMessage()]);
+    echo json_encode(["error" => "An internal server error occurred."]);
     exit;
 }
